@@ -125,3 +125,5 @@ main{padding:28px 16px 120px}section{margin-top:44px}
 .locked #nav,.locked #subnav,.locked #menu-backup{display:none}.login{max-width:380px;display:grid;gap:14px;margin-top:24px}
 @media(max-width:760px){.cell u{display:none}}
 #backup>h3{margin-top:24px}#backup>.actions{margin:16px 0}
+.hire .bar span{white-space:nowrap}.hire .bar{grid-template-columns:52px minmax(0,1fr) 76px;gap:10px}.hire{margin:10px 0 14px}@media(max-width:760px){.hire .bar .t{grid-column:auto;grid-row:auto}}
+@media(max-width:760px){.cmp.fit{min-width:0}.cmp.fit :is(th,td):nth-child(4){display:none}}
