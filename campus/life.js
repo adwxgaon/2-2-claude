@@ -72,10 +72,29 @@ const Life = (() => {
     const own = monthly * months, bonus = own * match / 100, interest = monthly * (rate / 100 / 12) * months * (months + 1) / 2;
     return {own, bonus, interest: Math.round(interest * 10) / 10, total: Math.round((own + bonus + interest) * 10) / 10};
   }
+  // 말일에 시작한 반복은 계속 말일로 간다
+  function monthly(date, i) { return addDays(date, 1).slice(8) === '01' ? addDays(addMonths(date.slice(0, 8) + '01', i + 1), -1) : addMonths(date, i); }
+  // 휴대폰 캘린더에서 여는 ics 파일. 시간은 한국 시간으로 본다
+  function ics(list, stamp) {
+    const t = s => String(s ?? '').replace(/[\\;,]/g, m => '\\' + m).replace(/\r?\n/g, '\\n'), c = s => s.replace(/-/g, '');
+    const fold = l => { let r = '', n = 0; for (const ch of l) { const b = new TextEncoder().encode(ch).length; if (n + b > 73) { r += '\r\n '; n = 1; } r += ch; n += b; } return r; };
+    const utc = (d, m) => { const x = new Date(Date.UTC(...d.split('-').map((v, i) => i === 1 ? v - 1 : +v), 0, m - 540)); return x.toISOString().replace(/[-:]|\.\d+/g, ''); };
+    const freq = {'매일': 'DAILY', '매주': 'WEEKLY', '매달': 'MONTHLY'};
+    const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//campus//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:나의 대학 계획'];
+    for (const e of list) {
+      const timed = e.time && e.from === e.to, end = addDays(e.from, 1).slice(8) === '01';
+      out.push('BEGIN:VEVENT', `UID:${encodeURIComponent(e.uid)}@campus`, `DTSTAMP:${stamp}`, `SUMMARY:${t(e.name)}`);
+      if (timed) out.push(`DTSTART:${utc(e.from, mins(e.time))}`, `DTEND:${utc(e.from, mins(e.time) + 60)}`);
+      else out.push(`DTSTART;VALUE=DATE:${c(e.from)}`, `DTEND;VALUE=DATE:${c(addDays(e.to, 1))}`);
+      if (freq[e.repeat]) out.push(`RRULE:FREQ=${freq[e.repeat]}${e.repeat === '매달' && end ? ';BYMONTHDAY=-1' : ''}`);
+      out.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t(e.name)}`, `TRIGGER:${timed ? '-PT30M' : e.repeat === '매일' ? 'PT9H' : '-PT3H'}`, 'END:VALARM', 'END:VEVENT');
+    }
+    return [...out, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+  }
   // 오늘보다 뒤에 오는 첫 반복일
   function nextRepeat(date, rule, now) {
     let d = date, i = 0;
-    do { i++; d = rule === '매일' ? addDays(date, i) : rule === '매주' ? addDays(date, i * 7) : addMonths(date, i); } while (d <= now);
+    do { i++; d = rule === '매일' ? addDays(date, i) : rule === '매주' ? addDays(date, i * 7) : monthly(date, i); } while (d <= now);
     return d;
   }
   const weekOf = s => { const d = parse(s); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return fmt(d); };
@@ -100,6 +119,6 @@ const Life = (() => {
     }
     return out;
   }
-  return {parse, fmt, addDays, addMonths, diff, today, discharge, termStart, termEnd, nextTerm, termsFrom, yearPos, applyWindow, plan, when, month, ranks, stage, savings, nextRepeat, weekOf, mins, clashes, arrange};
+  return {parse, fmt, addDays, addMonths, diff, today, discharge, termStart, termEnd, nextTerm, termsFrom, yearPos, applyWindow, plan, when, month, ranks, stage, savings, nextRepeat, ics, weekOf, mins, clashes, arrange};
 })();
 if (typeof module !== 'undefined') module.exports = Life;

@@ -25,16 +25,22 @@ const onDay = (l, d) => l.filter(e => e.from <= d && e.to >= d);
 views.calendar = () => {
   const c = pick(), t = now(), first = c.ym + '-01', from = Life.weekOf(first), last = Life.addDays(Life.addMonths(first, 1), -1), to = Life.addDays(Life.weekOf(last), 6);
   const all = entries(from, to), days = Array.from({length: Life.diff(from, to) + 1}, (_, i) => Life.addDays(from, i)), sel = onDay(all, c.day);
-  const cell = d => { const l = onDay(all, d); return `<button type="button" id="day-${d}" class="cell${d.slice(0, 7) === c.ym ? '' : ' out'}${d === t ? ' today' : ''}" data-act="day" data-day="${d}" aria-pressed="${d === c.day}" aria-label="${day(d)}, 일정 ${l.length}개"><b>${+d.slice(8)}</b>${l.slice(0, 3).map(e => `<i class="${e.cls}${e.todo?.done ? ' off' : ''}">${esc(e.name)}</i>`).join('')}${l.length > 3 ? `<em>${l.length - 3}개 더</em>` : ''}</button>`; };
+  const cell = d => { const l = onDay(all, d); return `<button type="button" id="day-${d}" class="cell${d.slice(0, 7) === c.ym ? '' : ' out'}${d === t ? ' today' : ''}${HOLIDAYS[d] || Life.parse(d).getDay() === 0 ? ' hol' : ''}" data-act="day" data-day="${d}" aria-pressed="${d === c.day}" aria-label="${day(d)}${HOLIDAYS[d] ? ' ' + HOLIDAYS[d] : ''}, 일정 ${l.length}개"><b>${+d.slice(8)}</b>${HOLIDAYS[d] ? `<u>${HOLIDAYS[d]}</u>` : ''}${l.slice(0, 3).map(e => `<i class="${e.cls}${e.todo?.done ? ' off' : ''}">${esc(e.name)}</i>`).join('')}${l.length > 3 ? `<em>${l.length - 3}개 더</em>` : ''}</button>`; };
   const row = e => e.todo ? todoRow(e.todo) : `<li class="course"><div><b>${esc(e.name)}</b><p class="hint">${[e.to > e.from ? `${day(e.from)}부터 ${day(e.to)}까지` : '', esc(e.time)].filter(Boolean).join(', ')}</p></div>${e.id ? `<button class="small" type="button" data-act="edit" data-id="${esc(e.id)}" aria-label="${esc(e.name)} 수정">수정</button>` : `<a href="#${e.tab}">보기</a>`}</li>`;
   return `<div class="head month"><h1>${c.ym.slice(0, 4)}년 ${+c.ym.slice(5)}월</h1><div class="row"><button type="button" data-act="month" data-n="-1" id="m-prev">이전</button><button type="button" data-act="month" data-n="0" id="m-now">오늘</button><button type="button" data-act="month" data-n="1" id="m-next">다음</button></div></div>
   <div class="cal"><div class="dow" aria-hidden="true">${[...'월화수목금토일'].map(x => `<span>${x}</span>`).join('')}</div><div class="grid">${days.map(cell).join('')}</div></div>
-  <section>${head(`${day(c.day)} ${'일월화수목금토'[Life.parse(c.day).getDay()]}요일`, `<button class="primary" type="button" data-act="add" data-kind="event" data-preset="${esc(JSON.stringify({date: c.day}))}">일정 추가</button>`)}
+  <section>${head(`${day(c.day)} ${'일월화수목금토'[Life.parse(c.day).getDay()]}요일${HOLIDAYS[c.day] ? `, ${HOLIDAYS[c.day]}` : ''}`, `<button class="primary" type="button" data-act="add" data-kind="event" data-preset="${esc(JSON.stringify({date: c.day}))}">일정 추가</button>`)}
   <ul class="rows">${sel.map(row).join('') || '<li class="quiet">이날은 비어 있어요.</li>'}</ul>
-  <form class="quick" data-submit="dayTodo" style="margin-top:16px"><label for="day-todo" class="sr">이날 할 일</label><input id="day-todo" data-keep maxlength="200" placeholder="이날 할 일 적기" autocomplete="off"><button>할 일 추가</button></form></section>`;
+  <form class="quick" data-submit="dayTodo" style="margin-top:16px"><label for="day-todo" class="sr">이날 할 일</label><input id="day-todo" data-keep maxlength="200" placeholder="이날 할 일 적기" autocomplete="off"><button>할 일 추가</button></form></section>
+  <section>${head('휴대폰 알림 받기', '<button type="button" data-act="ics">캘린더 파일 저장</button>')}<p>오늘부터 3년 치 일정을 파일로 저장해요. 휴대폰에서 열면 기본 캘린더에 들어가고, 하루 전 밤 9시나 시작 30분 전에 알려줘요.</p><p class="hint">나중에 바꾼 일정은 자동으로 따라가지 않으니 다시 저장해 주세요. 휴대폰 캘린더에 "나의 대학 계획"용 캘린더를 따로 만들어 넣으면 지우고 새로 넣기 쉬워요.</p></section>`;
 };
 acts.day = d => { S.cal = {ym: d.day.slice(0, 7), day: d.day}; render(); };
 acts.month = d => { const c = pick(); if (d.n === '0') S.cal = null; else { const ym = Life.addMonths(c.ym + '-01', +d.n).slice(0, 7); S.cal = {ym, day: ym === now().slice(0, 7) ? now() : ym + '-01'}; } render(); };
+acts.ics = () => {
+  const l = entries(now(), Life.addMonths(now(), 36)).filter(e => !e.todo?.done).map(e => ({...e, uid: e.id || e.name, repeat: e.todo?.repeat}));
+  if (!l.length) return toast('저장할 일정이 없어요');
+  saveFile('나의대학계획.ics', Life.ics(l, new Date().toISOString().replace(/[-:]|\.\d+/g, '')), 'text/calendar').then(ok => toast(ok ? `일정 ${l.length}개를 저장했어요` : '저장하지 못했어요'));
+};
 acts.dayTodo = () => { const v = $('day-todo').value.trim(); if (!v) return; $('day-todo').value = ''; saveItem(newId('i'), {kind: 'todo', name: v, date: pick().day, created: now()}); };
 
 views.todo = () => {

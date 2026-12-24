@@ -56,4 +56,14 @@ test('반복은 오늘 뒤의 첫 날짜로 간다', () => {
   assert.equal(L.nextRepeat('2027-01-01', '매주', '2027-01-05'), '2027-01-08');
   assert.equal(L.nextRepeat('2027-01-10', '매주', '2027-01-05'), '2027-01-17');
   assert.equal(L.nextRepeat('2027-01-31', '매달', '2027-01-31'), '2027-02-28');
+  assert.equal(L.nextRepeat('2027-02-28', '매달', '2027-02-28'), '2027-03-31');
+  assert.equal(L.nextRepeat('2027-01-30', '매달', '2027-01-30'), '2027-02-28');
+});
+test('ics: 종일, 시간, 반복, 특수문자, 줄 길이', () => {
+  const f = L.ics([{uid: 'a', from: '2027-01-02', to: '2027-01-04', name: '여행, 가족;끝'}, {uid: 'b', from: '2027-01-02', to: '2027-01-02', time: '08:30', name: '가'.repeat(60)}, {uid: 'c', from: '2027-01-31', to: '2027-01-31', repeat: '매달', name: 'x'}], '20261224T000000Z');
+  assert.match(f, /DTSTART;VALUE=DATE:20270102\r\nDTEND;VALUE=DATE:20270105/);
+  assert.match(f, /여행\\, 가족\\;끝/);
+  assert.match(f, /DTSTART:20270101T233000Z\r\nDTEND:20270102T003000Z/);
+  assert.match(f, /RRULE:FREQ=MONTHLY;BYMONTHDAY=-1/);
+  assert.ok(f.split('\r\n').every(l => Buffer.byteLength(l) <= 75));
 });

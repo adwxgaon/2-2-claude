@@ -120,3 +120,7 @@ main{padding:28px 16px 120px}section{margin-top:44px}
 .add-todo{margin-top:16px}.add-todo input[type=date]{flex:0 0 160px}
 @media(max-width:760px){.cell{min-height:60px;padding:4px 2px;align-items:center}.cell i{width:22px;height:5px;padding:0;font-size:0;border-radius:3px}.cell em{display:none}.dow span{text-align:center;padding:0 0 6px}.add-todo input[type=date]{flex:1 1 50%}}
 .month{align-items:center}.month h1{white-space:nowrap}.month .row{flex-wrap:nowrap;margin:0}@media(max-width:760px){.month h1{font-size:23px}.month .row{gap:4px}.month button{padding:0 11px}}
+
+.cell.hol b{color:var(--red)}.cell.hol.today b{color:var(--on)}.cell u{text-decoration:none;color:var(--red);font-size:12px;line-height:16px;padding:0 5px;white-space:nowrap;overflow:hidden}
+.locked #nav,.locked #subnav,.locked #menu-backup{display:none}.login{max-width:380px;display:grid;gap:14px;margin-top:24px}
+@media(max-width:760px){.cell u{display:none}}
