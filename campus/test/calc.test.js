@@ -1,5 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const C = require('../calc.js'), D = require('../data.js');
+const TERMS = ['2029-1','2029-2','2030-1','2030-2'];
 const c = (credits, grade, x = {}) => ({credits, grade, cat: '전공코어', ...x});
 
 test('F는 일반 평점에만 들어간다', () => {
@@ -40,20 +41,22 @@ test('계획 과목은 취득이 아니라 계획으로 센다', () => {
   assert.equal(p.total.done, 0); assert.equal(p.total.planned, 3); assert.equal(p.after.free, p.left.free - 3);
 });
 test('재수강 학점은 학기 부담에 더해진다', () => {
-  const l = C.load([c(67,'C+',{retake:false}), ], D.req, D.terms); assert.equal(l.average, 63/4);
-  const m = C.load([c(64,'B'), c(3,'C+',{retake:true,retakeTerm:'2029-1'})], D.req, D.terms, 6);
+  const l = C.load([c(67,'C+',{retake:false}), ], D.req, TERMS); assert.equal(l.average, 63/4);
+  const m = C.load([c(64,'B'), c(3,'C+',{retake:true,retakeTerm:'2029-1'})], D.req, TERMS, 6);
   assert.equal(m.total, 60); assert.equal(m.by[0].retake, 3);
 });
 test('개설 학기와 교환학생 충돌', () => {
   assert.equal(C.termProblem('2029-2', 2, null), '');
   assert.match(C.termProblem('2029-2', 2, '2029-2'), /교환학생/);
   assert.match(C.termProblem('2029-1', 2, null), /2학기/);
+  assert.match(C.termProblem('2028-2', 2, null, TERMS), /다니지 않는/);
 });
 test('추천 과목 코드가 모두 존재한다', () => {
   const names = new Set([...D.core, ...D.labs].map(x => x.name));
   for (const t of Object.values(D.tracks)) {
     for (const k of [...t.first, ...t.more]) assert.ok(D.other[k], k);
     for (const n of [...t.core, ...t.lab]) assert.ok(names.has(n), n);
+    for (const n of t.deep) assert.ok(D.deep[n], n);
     assert.equal(t.core.length, 3); assert.equal(t.lab.length, 2);
   }
   for (const g of Object.values(D.goals)) for (const k of g.add) assert.ok(D.other[k], k);

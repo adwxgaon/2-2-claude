@@ -86,8 +86,9 @@ const Calc = (() => {
   }
 
   // 로드맵상 개설 학기, 교환학생 파견 학기와 맞지 않으면 이유를 돌려준다
-  function termProblem(term, season, exchangeTerm) {
+  function termProblem(term, season, exchangeTerm, terms) {
     if (!term) return '들을 학기를 정해 주세요';
+    if (terms && !terms.includes(term) && /-[12]$/.test(term)) return '지금 계획에서 다니지 않는 학기예요';
     if (exchangeTerm && term === exchangeTerm) return '교환학생으로 나가 있는 학기예요';
     if (season && term.split('-')[1] !== String(season)) return `로드맵상 ${season}학기 과목이에요`;
     return '';
