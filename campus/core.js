@@ -60,11 +60,11 @@ function toast(t, undo) {
 // ---------- 화면 전환 ----------
 const views = {}, acts = {}, changes = {};
 const MENU = {
-  '홈': [['home', '오늘'], ['timeline', '인생 타임라인']],
+  '홈': [['home', '오늘'], ['calendar', '캘린더'], ['todo', '할 일'], ['timeline', '인생 타임라인']],
   '학교': [['grades', '성적'], ['retake', '재수강'], ['graduation', '졸업요건'], ['courses', '추천 과목'], ['plan', '학기 계획'], ['timetable', '시간표'], ['exchange', '교환학생']],
   '군대': [['army', '복무'], ['army-plan', '기간별 계획'], ['savings', '적금']],
   '진로': [['compare', '학사와 석사'], ['fields', '분야 찾기'], ['jobs', '채용공고'], ['labs', '대학원'], ['experience', '경험 정리']],
-  '기록': [['notes', '할 일과 메모'], ['certs', '어학과 자격증'], ['money', '돈'], ['people', '사람'], ['health', '건강'], ['review', '점검']],
+  '기록': [['notes', '메모'], ['certs', '어학과 자격증'], ['money', '돈'], ['people', '사람'], ['health', '건강'], ['review', '점검']],
 };
 const tab = () => views[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
 const menuOf = t => Object.keys(MENU).find(k => MENU[k].some(x => x[0] === t));

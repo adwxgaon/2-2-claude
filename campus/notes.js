@@ -1,5 +1,5 @@
-// 할 일과 메모, 검색, 어학, 돈, 사람, 건강, 점검
-const TAB_OF = {todo: 'notes', memo: 'notes', event: 'home', slot: 'timetable', uni: 'exchange', leave: 'army', goal: 'army-plan', interest: 'fields', job: 'jobs', lab: 'labs', exp: 'experience', cert: 'certs', budget: 'money', person: 'people', health: 'health', review: 'review', scenario: 'timeline'};
+// 메모, 검색, 어학, 돈, 사람, 건강, 점검
+const TAB_OF = {todo: 'todo', memo: 'notes', event: 'calendar', slot: 'timetable', uni: 'exchange', leave: 'army', goal: 'army-plan', interest: 'fields', job: 'jobs', lab: 'labs', exp: 'experience', cert: 'certs', budget: 'money', person: 'people', health: 'health', review: 'review', scenario: 'timeline'};
 function search(q) {
   const k = q.trim().toLowerCase(); if (!k) return [];
   const text = (x, keys) => keys.map(f => x[f]).filter(v => typeof v === 'string').join(' ').toLowerCase();
@@ -8,11 +8,10 @@ function search(q) {
 }
 const results = q => { const r = search(q); return q.trim() ? `<ul class="rows">${r.map(x => `<li class="course"><div><b>${esc(x.name)}</b><p class="hint">${esc(x.where)}</p></div>${x.course ? `<button class="small" type="button" data-edit="${esc(x.course)}">열기</button>` : `<button class="small" type="button" data-act="edit" data-id="${esc(x.id)}">열기</button>`}</li>`).join('') || '<li class="quiet">찾은 기록이 없어요.</li>'}</ul>` : ''; };
 views.notes = () => {
-  const td = items('todo'), open = td.filter(x => !x.done).sort(by('date')), done = td.filter(x => x.done).sort(by('doneAt', -1)).slice(0, 20), ms = items('memo').sort(by('created', -1));
-  return `<h1>할 일과 메모</h1><form class="quick" data-submit="quick" style="margin-top:16px"><label for="quick" class="sr">빠른 기록</label><input id="quick" data-keep maxlength="200" placeholder="떠오른 것을 적어두세요" autocomplete="off"><button class="primary">할 일로</button><button type="button" data-act="quickMemo">메모로</button></form>
+  const ms = items('memo').sort(by('created', -1));
+  return `<div class="head"><h1>메모</h1>${addBtn('memo', '자세히 추가', '')}</div><form class="quick" data-submit="quickMemo" style="margin-top:16px"><label for="quick" class="sr">빠른 메모</label><input id="quick" data-keep maxlength="200" placeholder="떠오른 것을 적어두세요" autocomplete="off"><button class="primary">추가</button></form>
   <form class="quick" data-submit="find"><label for="find" class="sr">검색</label><input id="find" type="search" data-keep placeholder="모든 기록에서 찾기" value="${esc(S.find || '')}"><button>찾기</button></form><div id="found">${results(S.find || '')}</div>
-  <div class="two"><section>${head('할 일', addBtn('todo', '자세히 추가', ''))}<ul class="rows">${open.map(todoRow).join('') || '<li class="quiet">남은 할 일이 없어요.</li>'}</ul>${done.length ? `<details><summary>끝낸 일 ${done.length}</summary><ul class="rows">${done.map(todoRow).join('')}</ul></details>` : ''}</section>
-  <section>${head('메모', addBtn('memo', '자세히 추가', ''))}<ul class="rows">${ms.map(m => `<li><div class="course"><div><b>${esc(m.name)}</b><p class="hint">${[day(m.created), esc(refName(m.ref)), link(m.url)].filter(Boolean).join(', ')}</p></div><span><button class="small" type="button" data-act="toTodo" data-id="${esc(m.id)}">할 일로</button>${editBtn(m)}</span></div>${m.memo ? `<p class="pre">${esc(m.memo)}</p>` : ''}</li>`).join('') || '<li class="quiet">아직 메모가 없어요.</li>'}</ul></section></div>`;
+  <ul class="rows" style="margin-top:20px">${ms.map(m => `<li><div class="course"><div><b>${esc(m.name)}</b><p class="hint">${[day(m.created), esc(refName(m.ref)), link(m.url)].filter(Boolean).join(', ')}</p></div><span><button class="small" type="button" data-act="toTodo" data-id="${esc(m.id)}">할 일로</button>${editBtn(m)}</span></div>${m.memo ? `<p class="pre">${esc(m.memo)}</p>` : ''}</li>`).join('') || '<li class="quiet">아직 메모가 없어요.</li>'}</ul>`;
 };
 acts.find = () => { S.find = $('find').value; $('found').innerHTML = results(S.find); };
 acts.toTodo = d => { const old = S.items[d.id]; patchItem(d.id, {kind: 'todo'}); toast('할 일로 옮겼어요', () => saveItem(d.id, old)); };

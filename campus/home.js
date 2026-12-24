@@ -4,7 +4,7 @@ const now = () => Life.today();
 
 function deadlines() {
   const p = life(), t = now(), r = [];
-  items('event', 'todo').filter(x => x.date && !x.done).forEach(x => r.push([x.date, x.name, x.kind === 'todo' ? '#notes' : '#home', x.id]));
+  items('event', 'todo').filter(x => x.date && !x.done).forEach(x => r.push([x.date, x.name, x.kind === 'todo' ? '#todo' : '#calendar', x.id]));
   items('job').filter(x => x.date && ['관심', '지원 준비'].includes(x.state)).forEach(x => r.push([x.date, `${x.name} 지원 마감`, '#jobs']));
   items('lab').filter(x => x.date && x.state !== '제외').forEach(x => r.push([x.date, `${x.name} 연락`, '#labs']));
   items('person').filter(x => x.date).forEach(x => r.push([x.date, `${x.name} 연락`, '#people']));
@@ -40,16 +40,15 @@ views.home = () => {
   const left = ph ? ph.tasks.filter((_, i) => !s.phase[`${ph.key}-${i}`]).length : 0;
   return `<div class="top"><div><p class="quiet">${STAGE[st]}</p><h1 class="hero">${title}</h1><p>${sub}</p>
   ${p.assumed ? `<form class="inline" data-submit="enlist"><label for="enlist">입영일<input id="enlist" type="date" required></label><button class="primary">저장</button></form>` : ''}</div>
-  <div>${head('할 일', '<a href="#notes">모두 보기</a>')}<ul class="rows">${todos.slice(0, 3).map(todoRow).join('') || '<li class="quiet">비어 있어요. 아래에 적으면 여기 나타나요.</li>'}</ul></div></div>
+  <div>${head('할 일', '<a href="#todo">모두 보기</a>')}<ul class="rows">${todos.slice(0, 3).map(todoRow).join('') || '<li class="quiet">비어 있어요. 아래에 적으면 여기 나타나요.</li>'}</ul></div></div>
   <section><form class="quick" data-submit="quick"><label for="quick" class="sr">빠른 기록</label><input id="quick" data-keep maxlength="200" placeholder="떠오른 것을 적어두세요" autocomplete="off"><button class="primary" name="k" value="todo">할 일로</button><button type="button" data-act="quickMemo">메모로</button></form></section>
-  <div class="two"><section>${head('가까운 마감', addBtn('event', '일정 추가', ''))}<ul class="rows">${dl.map(x => `<li class="course"><div><b>${esc(x[1])}</b><p class="hint">${fullDay(x[0])}</p></div>${x[3] && S.items[x[3]] ? `<button class="small" type="button" data-act="edit" data-id="${esc(x[3])}">${dday(x[0])}</button>` : `<a href="${x[2]}">${dday(x[0])}</a>`}</li>`).join('') || '<li class="quiet">다가오는 마감이 없어요.</li>'}</ul></section>
+  <div class="two"><section>${head('가까운 마감', '<a href="#calendar">캘린더</a>')}<ul class="rows">${dl.map(x => `<li class="course"><div><b>${esc(x[1])}</b><p class="hint">${fullDay(x[0])}</p></div>${x[3] && S.items[x[3]] ? `<button class="small" type="button" data-act="edit" data-id="${esc(x[3])}">${dday(x[0])}</button>` : `<a href="${x[2]}">${dday(x[0])}</a>`}</li>`).join('') || '<li class="quiet">다가오는 마감이 없어요.</li>'}</ul></section>
   <section>${head('지금 챙길 것', ph ? `<a href="#army-plan">${ph.name} 계획</a>` : '')}${ph ? `<p class="quiet">${ph.note}</p>${phaseList(ph)}${left ? '' : '<p>모두 끝냈어요.</p>'}` : facts([['남은 학점', n(Calc.progress(list(), req(), true).left.total)], ['총 평점', g2(Calc.gpa(list()).general)], ['3품', `${Object.values(s.certs).filter(c => c.state === '취득').length} / 3`]])}</section></div>
   <section>${head('인생 타임라인', '<a href="#timeline">계획 바꾸기</a>')}${lane(p, s.goal)}</section>`;
 };
-const todoRow = x => `<li class="todo"><input type="checkbox" id="td-${esc(x.id)}" data-change="todo" data-id="${esc(x.id)}"${x.done ? ' checked' : ''}><label for="td-${esc(x.id)}">${esc(x.name)}${x.date ? `<span class="hint ${!x.done && x.date < now() ? 'warn' : ''}">${day(x.date)}, ${dday(x.date)}</span>` : ''}${refName(x.ref) ? `<span class="hint">${esc(refName(x.ref))}</span>` : ''}</label>${editBtn(x)}</li>`;
+const todoRow = x => `<li class="todo"><input type="checkbox" id="td-${esc(x.id)}" data-change="todo" data-id="${esc(x.id)}"${x.done ? ' checked' : ''}><label for="td-${esc(x.id)}">${esc(x.name)}${x.date ? `<span class="hint ${!x.done && x.date < now() ? 'warn' : ''}">${day(x.date)}, ${dday(x.date)}${x.repeat && x.repeat !== '안 함' ? ', ' + x.repeat : ''}</span>` : ''}${refName(x.ref) ? `<span class="hint">${esc(refName(x.ref))}</span>` : ''}</label>${editBtn(x)}</li>`;
 const phaseList = ph => `<ul class="rows">${ph.tasks.map((k, i) => `<li class="todo"><input type="checkbox" id="ph-${ph.key}-${i}" data-change="phase" data-key="${ph.key}-${i}"${set().phase[`${ph.key}-${i}`] ? ' checked' : ''}><label for="ph-${ph.key}-${i}">${k}</label></li>`).join('')}</ul>`;
 changes.phase = (d, t) => patchSettings({phase: {...set().phase, [d.key]: t.checked}});
-changes.todo = (d, t) => { patchItem(d.id, {done: t.checked, doneAt: t.checked ? now() : ''}); if (t.checked) toast('끝냈어요', () => patchItem(d.id, {done: false})); };
 acts.enlist = () => patchSettings({enlist: $('enlist').value});
 function quickAdd(kind) { const v = $('quick').value.trim(); if (!v) return $('quick').focus(); $('quick').value = ''; saveItem(newId('i'), {kind, name: v, created: now()}); toast(kind === 'todo' ? '할 일에 넣었어요' : '메모에 넣었어요'); }
 acts.quick = () => quickAdd('todo'); acts.quickMemo = () => quickAdd('memo');

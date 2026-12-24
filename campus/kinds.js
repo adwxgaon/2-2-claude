@@ -3,9 +3,11 @@ const SAFE = '부대 이름, 위치, 훈련 일정, 인원처럼 보안에 걸�
 const DAYS = ['월', '화', '수', '목', '금'];
 const plusYears = (s, y) => s ? Life.addMonths(s, y * 12) : '';
 const KINDS = {
-  todo: {title: '할 일', fields: [['name', '할 일', 'text'], ['date', '언제까지', 'date'], ['ref', '연결', 'ref'], ['memo', '메모', 'area']]},
+  todo: {title: '할 일', fields: [['name', '할 일', 'text'], ['date', '날짜', 'date'], ['repeat', '반복', 'select', ['안 함', '매일', '매주', '매달']], ['ref', '연결', 'ref'], ['memo', '메모', 'area']],
+    check: d => d.repeat !== '안 함' && !d.date ? '반복하려면 날짜가 필요해요.' : ''},
   memo: {title: '메모', fields: [['name', '제목', 'text'], ['memo', '내용', 'area'], ['url', '링크', 'url'], ['ref', '연결', 'ref']]},
-  event: {title: '일정', fields: [['name', '이름', 'text'], ['date', '날짜', 'date'], ['area', '분류', 'select', ['학교', '군대', '취업', '장학금', '교환학생', '생활']], ['url', '링크', 'url'], ['memo', '메모', 'area']]},
+  event: {title: '일정', fields: [['name', '이름', 'text'], ['date', '날짜', 'date'], ['end', '끝나는 날 (하루면 비워두세요)', 'date'], ['time', '시간', 'time'], ['area', '분류', 'select', ['학교', '군대', '취업', '장학금', '교환학생', '생활']], ['url', '링크', 'url'], ['memo', '메모', 'area']],
+    check: d => !d.date ? '날짜를 넣어 주세요.' : d.end && d.end < d.date ? '끝나는 날이 시작보다 빨라요.' : ''},
   slot: {title: '수업', preset: () => ({term: slotTerm(), plan: set().slotPlan}),
     fields: [['name', '과목', 'text'], ['term', '학기 (예: 2029-1)', 'text'], ['plan', '시간표', 'select', ['A안', 'B안', 'C안']], ['day', '요일', 'select', DAYS], ['start', '시작', 'time'], ['end', '끝', 'time'], ['place', '강의실', 'text']],
     check: d => !/^20\d\d-[12]$/.test(d.term) ? '학기는 2029-1처럼 적어 주세요.' : !d.start || !d.end || Life.mins(d.start) >= Life.mins(d.end) ? '끝나는 시간이 시작보다 늦어야 해요.' : ''},

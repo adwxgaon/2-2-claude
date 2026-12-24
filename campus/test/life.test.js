@@ -51,3 +51,9 @@ test('배치는 개설 학기와 교환학생 학기를 지킨다', () => {
   const r = L.arrange([{id: 'a', season: 2, credits: 3}, {id: 'b', season: 1, credits: 3}, {id: 'c', season: 1, credits: 3, late: true}, {id: 'd', credits: 3}], ['2029-1', '2029-2', '2030-1', '2030-2'], '2029-2');
   assert.equal(r.a, '2030-2'); assert.equal(r.c, '2030-1'); assert.match(r.b, /-1$/); assert.notEqual(r.d, '2029-2');
 });
+test('반복은 오늘 뒤의 첫 날짜로 간다', () => {
+  assert.equal(L.nextRepeat('2027-01-01', '매일', '2027-01-05'), '2027-01-06');
+  assert.equal(L.nextRepeat('2027-01-01', '매주', '2027-01-05'), '2027-01-08');
+  assert.equal(L.nextRepeat('2027-01-10', '매주', '2027-01-05'), '2027-01-17');
+  assert.equal(L.nextRepeat('2027-01-31', '매달', '2027-01-31'), '2027-02-28');
+});

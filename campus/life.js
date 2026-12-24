@@ -72,6 +72,12 @@ const Life = (() => {
     const own = monthly * months, bonus = own * match / 100, interest = monthly * (rate / 100 / 12) * months * (months + 1) / 2;
     return {own, bonus, interest: Math.round(interest * 10) / 10, total: Math.round((own + bonus + interest) * 10) / 10};
   }
+  // 오늘보다 뒤에 오는 첫 반복일
+  function nextRepeat(date, rule, now) {
+    let d = date, i = 0;
+    do { i++; d = rule === '매일' ? addDays(date, i) : rule === '매주' ? addDays(date, i * 7) : addMonths(date, i); } while (d <= now);
+    return d;
+  }
   const weekOf = s => { const d = parse(s); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return fmt(d); };
 
   // 시간표 겹침
@@ -94,6 +100,6 @@ const Life = (() => {
     }
     return out;
   }
-  return {parse, fmt, addDays, addMonths, diff, today, discharge, termStart, termEnd, nextTerm, termsFrom, yearPos, applyWindow, plan, when, month, ranks, stage, savings, weekOf, mins, clashes, arrange};
+  return {parse, fmt, addDays, addMonths, diff, today, discharge, termStart, termEnd, nextTerm, termsFrom, yearPos, applyWindow, plan, when, month, ranks, stage, savings, nextRepeat, weekOf, mins, clashes, arrange};
 })();
 if (typeof module !== 'undefined') module.exports = Life;
