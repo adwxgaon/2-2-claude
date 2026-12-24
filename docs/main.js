@@ -1,6 +1,8 @@
 // 백업과 시작
 const dump = () => JSON.stringify({version: 2, courses: S.courses, items: S.items, settings: S.settings}, null, 1);
 $('menu-backup').onclick = () => { $('b-msg').textContent = ''; $('backup').showModal(); };
+$('mode').value = document.documentElement.dataset.mode || 'light';
+$('mode').onchange = e => { document.documentElement.dataset.mode = e.target.value; try { localStorage.setItem('campus-mode', e.target.value); } catch {} };
 $('b-close').onclick = () => $('backup').close();
 $('b-copy').onclick = async () => { try { await navigator.clipboard.writeText(dump()); $('b-msg').textContent = '복사했어요.'; } catch { $('b-msg').textContent = '복사하지 못했어요. 파일로 저장을 써 주세요.'; } };
 async function saveFile(filename, data, type = 'application/octet-stream') {
@@ -40,7 +42,7 @@ async function start(hot) {
   const typing = () => S.ready && main.contains(document.activeElement) && document.activeElement.matches('input:not([type=checkbox]),textarea');
   const go = k => {
     got.add(k); if (got.size < 3 || typing()) return;
-    clearTimeout(slow); const first = !S.ready; S.ready = true; notice(Cloud.local ? '지금은 이 기기에만 저장돼요. 가끔 "백업"에서 전체 저장을 해 주세요.' : ''); render();
+    clearTimeout(slow); const first = !S.ready; S.ready = true; notice(Cloud.local ? '지금은 이 기기에만 저장돼요. 가끔 "설정"에서 전체 저장을 해 주세요.' : ''); render();
     if (first && hot?.course) openEditor(hot.course.id, hot.course.draft);
     if (first && hot?.item) openItem(hot.item.kind, hot.item.id, hot.item.draft);
     if (first && hot?.quick && $('quick')) $('quick').value = hot.quick;

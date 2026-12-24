@@ -1,8 +1,8 @@
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#fff,#111412);--soft:light-dark(#f4f5f4,#1b1f1c);--ink:light-dark(#1c211e,#eceeec);--sub:light-dark(#5b645e,#a3aca6);--line:light-dark(#dfe3e0,#313833);
 --green:light-dark(#17633f,#6cc79a);--on:light-dark(#fff,#0c1f15);--mid:light-dark(#8fb9a3,#3d7a5a);--red:light-dark(#b3261e,#ff9a90);
 --s1:light-dark(#cfd6d1,#4b544e);--s2:light-dark(#dfe4e0,#3c443f);--s3:light-dark(#edf0ee,#2b312d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=dark]{color-scheme:dark}:root[data-mode=auto]{color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
@@ -124,3 +124,4 @@ main{padding:28px 16px 120px}section{margin-top:44px}
 .cell.hol b{color:var(--red)}.cell.hol.today b{color:var(--on)}.cell u{text-decoration:none;color:var(--red);font-size:12px;line-height:16px;padding:0 5px;white-space:nowrap;overflow:hidden}
 .locked #nav,.locked #subnav,.locked #menu-backup{display:none}.login{max-width:380px;display:grid;gap:14px;margin-top:24px}
 @media(max-width:760px){.cell u{display:none}}
+#backup>h3{margin-top:24px}#backup>.actions{margin:16px 0}
