@@ -12,11 +12,11 @@
 
 개인 성적은 이 저장소에 넣지 않는다.
 
-테스트: `cd campus && node --test`
+테스트: `cd docs && node --test`
 
 ## 독립 사이트로 열기
 
 1. Firebase 프로젝트를 만들고 Authentication에서 이메일/비밀번호 로그인을 켠다. 사용자를 직접 추가하고 새 가입은 막는다.
 2. Firestore를 만들고 `firestore.rules` 내용을 규칙에 붙여 넣는다.
 3. 웹 앱 설정을 `config.js`에 넣는다. 이 값은 비밀이 아니다. 비밀번호나 서비스 계정 키는 넣지 않는다.
-4. GitHub Pages를 켜면 `/campus/`에서 열린다.
+4. GitHub Pages를 켜면 `main` 대신 이 브랜치의 `/docs` 폴더를 고르면 열린다.

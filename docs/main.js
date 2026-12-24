@@ -33,14 +33,14 @@ $('b-file').onchange = async e => {
 
 async function start(hot) {
   render();
-  db = Cloud.on ? await Cloud.connect() : window.claude?.use ? await window.claude.use('db').catch(() => null) : null;
+  db = Cloud.on || Cloud.local ? await Cloud.connect() : window.claude?.use ? await window.claude.use('db').catch(() => null) : null;
   const slow = setTimeout(() => { if (!S.ready) notice('불러오는 데 시간이 걸리고 있어요. 계속 안 되면 새로고침해 주세요.'); }, 10000);
   if (!db) { clearTimeout(slow); S.ready = true; notice('저장소에 연결되지 않아서 지금 입력한 내용은 저장되지 않아요.'); render(); return; }
   const got = new Set();
   const typing = () => S.ready && main.contains(document.activeElement) && document.activeElement.matches('input:not([type=checkbox]),textarea');
   const go = k => {
     got.add(k); if (got.size < 3 || typing()) return;
-    clearTimeout(slow); const first = !S.ready; S.ready = true; notice(''); render();
+    clearTimeout(slow); const first = !S.ready; S.ready = true; notice(Cloud.local ? '지금은 이 기기에만 저장돼요. 가끔 "백업"에서 전체 저장을 해 주세요.' : ''); render();
     if (first && hot?.course) openEditor(hot.course.id, hot.course.draft);
     if (first && hot?.item) openItem(hot.item.kind, hot.item.id, hot.item.draft);
     if (first && hot?.quick && $('quick')) $('quick').value = hot.quick;
