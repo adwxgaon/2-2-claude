@@ -132,3 +132,4 @@ body:not([data-dept=same]) .same{display:none}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--green);color:var(--on);font-weight:600;text-decoration:none}.btn.plainb{background:var(--soft);color:var(--ink);font-weight:500}
 .steps{padding-left:22px;margin:12px 0}.steps li{padding:5px 0}
 .help{max-width:760px;margin-top:12px}.help td{padding:11px 16px 11px 0;vertical-align:top;border-bottom:1px solid var(--line)}.help td:first-child{width:34%}
+.prompt{margin:16px 0}.prompt pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:8px;padding:16px;margin:8px 0 0;font:inherit;font-size:14px;max-width:760px}
