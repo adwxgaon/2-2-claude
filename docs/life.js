@@ -32,10 +32,11 @@ const Life = (() => {
     const grad = ls === 1 ? `${ly}-08-25` : `${ly + 1}-02-25`;
     const work = addMonths(grad, 1).slice(0, 8) + '01', masterEnd = addMonths(grad, 24), workMaster = addMonths(work, 24);
     const issues = [], gap = diff(termStart(terms[0]), out);
-    if (gap >= 0) issues.push(`전역일이 개강 ${gap === 0 ? '당일이에요' : `${gap}일 뒤예요`}. 학사팀의 복학 승인이 필요해요`);
+    const none = st.service === 'none';
+    if (!none && gap >= 0) issues.push(`전역일이 개강 ${gap === 0 ? '당일이에요' : `${gap}일 뒤예요`}. 학사팀의 복학 승인이 필요해요`);
     let dt = termStart(`${out.slice(0, 4)}-${out.slice(5, 7) >= '09' ? 2 : out.slice(5, 7) >= '03' ? 1 : 2}`);
     if (out.slice(5, 7) < '03') dt = termStart(`${+out.slice(0, 4) - 1}-2`);
-    if (diff(dt, termStart(terms[0])) >= 365) issues.push('전역한 학기의 개강일부터 1년이 지나 복학하면 제적될 수 있어요');
+    if (!none && diff(dt, termStart(terms[0])) >= 365) issues.push('전역한 학기의 개강일부터 1년이 지나 복학하면 제적될 수 있어요');
     const ex = st.exchange ? (st.exchangeTerm || '2029-2') : null;
     let apply = null, finished = null;
     if (ex) {
@@ -49,7 +50,7 @@ const Life = (() => {
       if (diff(apply.to, st.today || today()) > 0) issues.push('교환학생 지원 마감이 지났어요');
     }
     if (st.early && st.gpa != null && st.gpa < 3.5) issues.push('학석사연계 조기졸업은 평점 3.5 이상이어야 해요');
-    return {enlist, months, assumed: !st.enlist, discharge: out, terms, exchangeTerm: ex, apply, finished, grad, work, masterEnd, workMaster,
+    return {none, enlist, months, assumed: !none && !st.enlist, discharge: out, terms, exchangeTerm: ex, apply, finished, grad, work, masterEnd, workMaster,
       start: st.goal === 'bachelor' ? work : workMaster, issues};
   }
 
@@ -62,8 +63,8 @@ const Life = (() => {
     return cut.map((m, i) => ({name: ['이병', '일병', '상병', '병장'][i], from: addMonths(enlist, m), to: i + 1 < cut.length ? addDays(addMonths(enlist, cut[i + 1]), -1) : out}));
   }
   function stage(p, now) {
-    if (now < p.enlist) return 'before';
-    if (now <= p.discharge) return 'army';
+    if (!p.none && now < p.enlist) return 'before';
+    if (!p.none && now <= p.discharge) return 'army';
     if (now < termStart(p.terms[0])) return 'gap';
     return now < p.grad ? 'school' : 'after';
   }

@@ -1,6 +1,7 @@
 // 독립 사이트용 로그인과 저장(Firebase). Claude 안에서 열면 쓰지 않는다.
 const Cloud = (() => {
-  const on = !window.claude && !!window.FIREBASE, local = !window.claude && !window.FIREBASE, KEY = 'campus'; let auth, fs, uid;
+  const KEY = 'campus', guest = (() => { try { return !!localStorage.getItem('campus-guest'); } catch { return false; } })();
+  const on = !window.claude && !!window.FIREBASE && !guest, local = !window.claude && !on; let auth, fs, uid;
   const saved = () => JSON.parse(localStorage.getItem(KEY) || '{}');
   // Firebase를 연결하기 전에는 이 기기의 브라우저에 저장한다
   function device() {
@@ -27,7 +28,7 @@ const Cloud = (() => {
   const say = t => { if ($('login-msg')) $('login-msg').textContent = t; };
   function login() {
     document.body.classList.add('locked');
-    main.innerHTML = `<h1>나의 대학 계획</h1><form class="login" data-submit="login"><label>이메일<input id="l-mail" type="email" autocomplete="username" required></label><label>비밀번호<input id="l-pw" type="password" autocomplete="current-password" required></label><p id="login-msg" class="warn" role="status"></p><button class="primary">로그인</button><button type="button" class="text" data-act="resetPw">비밀번호 재설정 메일 받기</button></form>`;
+    main.innerHTML = `<h1>나의 대학 계획</h1><form class="login" data-submit="login"><label>이메일<input id="l-mail" type="email" autocomplete="username" required></label><label>비밀번호<input id="l-pw" type="password" autocomplete="current-password" required></label><p id="login-msg" class="warn" role="status"></p><button class="primary">로그인</button><button type="button" class="text" data-act="resetPw">비밀번호 재설정 메일 받기</button></form><p style="margin-top:32px">계정이 없으면 <button type="button" class="text" data-act="guest">로그인 없이 이 기기에만 저장하기</button></p>`;
   }
   async function connect() {
     try {
@@ -51,6 +52,8 @@ const Cloud = (() => {
   }
   acts.login = async () => { say(''); try { await auth.signInWithEmailAndPassword($('l-mail').value.trim(), $('l-pw').value); } catch (e) { say(MSG[e.code] || '이메일이나 비밀번호가 맞지 않아요.'); } };
   acts.resetPw = async () => { const m = $('l-mail').value.trim(); if (!m) return say('이메일을 먼저 적어 주세요.'); try { await auth.sendPasswordResetEmail(m); say('메일을 보냈어요. 스팸함도 확인해 주세요.'); } catch (e) { say(MSG[e.code] || '메일을 보내지 못했어요.'); } };
+  acts.guest = () => { localStorage.setItem('campus-guest', '1'); location.reload(); };
+  if (guest && window.FIREBASE && !window.claude) { $('b-login').hidden = false; $('b-login').onclick = () => { localStorage.removeItem('campus-guest'); location.reload(); }; }
   $('b-logout').onclick = async () => {
     const sent = await Promise.race([fs.waitForPendingWrites().then(() => true), new Promise(r => setTimeout(r, 4000, false))]);
     if (!sent) { $('b-msg').textContent = '아직 올리지 못한 내용이 있어요. 인터넷에 연결한 뒤 로그아웃해 주세요.'; return; }

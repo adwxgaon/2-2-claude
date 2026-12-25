@@ -16,7 +16,7 @@ const facts = rows => `<dl class="facts">${rows.filter(Boolean).map(([a, b, c]) 
 const issues = l => l.length ? `<ul class="issues">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
 
 const S = {courses: {}, items: {}, settings: {}, ready: false, open: {}};
-const defaults = {track: 'none', goal: 'none', exchange: false, exchangeTerm: '2029-2', returnTerm: '2029-1', short: false, early: false, enlist: '', months: 18, doneTerms: 4,
+const defaults = {service: 'plan', dept: 'same', track: 'none', goal: 'none', exchange: false, exchangeTerm: '2029-2', returnTerm: '2029-1', short: false, early: false, enlist: '', months: 18, doneTerms: 4,
   military: 0, target: 3.8, maxCredits: 18, req: {}, certs: {}, thesis: '미제출', phase: {}, monthly: 55, payMonths: 18, rate: 0, abroad: 15, money: {}, slotTerm: '', slotPlan: 'A안'};
 const set = () => ({...defaults, ...S.settings});
 const req = () => ({...Data.req, ...(S.settings.req || {})});
@@ -60,7 +60,7 @@ function toast(t, undo) {
 // ---------- 화면 전환 ----------
 const views = {}, acts = {}, changes = {};
 const MENU = {
-  '홈': [['home', '오늘'], ['calendar', '캘린더'], ['todo', '할 일'], ['timeline', '인생 타임라인']],
+  '홈': [['home', '오늘'], ['calendar', '캘린더'], ['todo', '할 일'], ['timeline', '인생 타임라인'], ['guide', '사용법']],
   '학교': [['grades', '성적'], ['retake', '재수강'], ['graduation', '졸업요건'], ['courses', '추천 과목'], ['plan', '학기 계획'], ['timetable', '시간표'], ['exchange', '교환학생']],
   '군대': [['army', '복무'], ['army-plan', '기간별 계획'], ['savings', '적금']],
   '진로': [['compare', '학사와 석사'], ['fields', '분야 찾기'], ['hiring', '채용 규모'], ['jobs', '채용공고'], ['labs', '대학원'], ['experience', '경험 정리']],
@@ -70,16 +70,18 @@ const tab = () => views[location.hash.slice(1)] ? location.hash.slice(1) : 'home
 const menuOf = t => Object.keys(MENU).find(k => MENU[k].some(x => x[0] === t));
 let shownTab = '';
 function render() {
-  const t = tab(), m = menuOf(t);
-  if (shownTab !== t) {
-    shownTab = t;
-    $('nav').innerHTML = Object.entries(MENU).map(([k, v]) => `<a href="#${v[0][0]}"${k === m ? ' aria-current="true"' : ''}>${k}</a>`).join('');
+  let t = tab(); if (S.ready && t === 'home' && isNew()) t = 'start';
+  const m = menuOf(t) || '홈', key = t + set().service;
+  document.body.dataset.dept = set().dept;
+  if (shownTab !== key) {
+    shownTab = key;
+    $('nav').innerHTML = Object.entries(MENU).filter(([k]) => k !== '군대' || set().service !== 'none').map(([k, v]) => `<a href="#${v[0][0]}"${k === m ? ' aria-current="true"' : ''}>${k}</a>`).join('');
     $('subnav').innerHTML = MENU[m].map(([k, v]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ''}>${v}</a>`).join('');
-    const a = $('subnav').querySelector('[aria-current]'); $('subnav').scrollLeft = a.offsetLeft - $('subnav').clientWidth / 2 + a.offsetWidth / 2;
+    const a = $('subnav').querySelector('[aria-current]'); if (a) $('subnav').scrollLeft = a.offsetLeft - $('subnav').clientWidth / 2 + a.offsetWidth / 2;
   }
   if (!S.ready) return;
   const f = document.activeElement, fid = main.contains(f) ? f.id : '', keep = [...main.querySelectorAll('[data-keep]')].map(e => [e.id, e.value]);
-  main.innerHTML = views[t]();
+  main.innerHTML = deptNote(t) + views[t]();
   for (const [id, v] of keep) if ($(id)) $(id).value = v;
   if (fid && $(fid)) $(fid).focus({preventScroll: true});
 }
@@ -93,7 +95,7 @@ function openEditor(id, draft) {
   $('editor-title').textContent = c ? '과목 수정' : '과목 추가';
   $('f-grade').innerHTML = opts([...Calc.GRADES, '예정'], v.grade); $('f-cat').innerHTML = opts(Data.cats, v.cat, catName);
   $('f-name').value = v.name; $('f-credits').value = v.credits; $('f-term').value = v.term; $('f-intl').checked = v.intl;
-  $('f-delete').hidden = !c; $('editor').showModal();
+  $('f-delete').hidden = !c; $('f-more').hidden = !!c; if (!$('editor').open) $('editor').showModal(); if (!c) $('f-name').focus();
 }
 const courseDraft = () => ({name: $('f-name').value.trim(), credits: +$('f-credits').value, grade: $('f-grade').value, term: $('f-term').value.trim(), cat: $('f-cat').value, intl: $('f-intl').checked});
 $('editor-form').addEventListener('submit', e => {
@@ -101,7 +103,9 @@ $('editor-form').addEventListener('submit', e => {
   const old = editing ? S.courses[editing] : {order: 50}, plan = d.grade === '예정';
   const data = {...old, ...d, grade: plan ? '' : d.grade, status: plan ? 'plan' : 'done'};
   if (!Calc.canRetake(data)) data.retake = false;
-  $('editor').close(); saveCourse(editing || newId('c'), data); toast('저장됨');
+  const more = e.submitter?.id === 'f-more'; if (!more) $('editor').close();
+  saveCourse(editing || newId('c'), data); toast(`${d.name} 저장됨`);
+  if (more) openEditor(null, {...d, name: '', intl: false});
 });
 $('f-cancel').onclick = () => $('editor').close();
 $('f-delete').onclick = () => { $('editor').close(); remove('courses', editing); };

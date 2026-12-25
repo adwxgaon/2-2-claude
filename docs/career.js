@@ -34,14 +34,14 @@ function jobGaps(j) {
   if (at) {
     const deg = j.degree === '석사' ? p.masterEnd : p.grad;
     if (j.degree !== '명시 없음') r.push([`${j.degree} 학위`, deg <= at ? '입사 전에 취득' : `${Life.month(deg)} 취득 예정`, deg > at]);
-    if (j.army) r.push(['병역', p.discharge < at ? '입사 전에 전역' : `${fullDay(p.discharge)} 전역`, p.discharge >= at]);
+    if (j.army) r.push(p.none ? ['병역', '해당 없음 또는 마침'] : ['병역', p.discharge < at ? '입사 전에 전역' : `${fullDay(p.discharge)} 전역`, p.discharge >= at]);
   } else if (j.army) r.push(['병역', '입사일을 넣으면 확인해요']);
   if (j.lang) { const c = items('cert').filter(x => x.type === '어학 (2년)' && x.state === '취득' && (!certUntil(x) || certUntil(x) >= (j.date || now()))); r.push([`어학: ${esc(j.lang)}`, c.length ? c.map(x => `${esc(x.name)} ${esc(x.score)}`).join(', ') : '유효한 점수 없음', !c.length]); }
   return r;
 }
 views.jobs = () => {
   const js = items('job').sort((a, b) => (a.state === '참고용') - (b.state === '참고용') || by('date')(a, b)), t = now(), p = life();
-  return `<div class="head"><h1>채용공고</h1>${addBtn('job', '공고 추가')}</div><p class="quiet">내 졸업, 전역, 평점, 어학과 비교해서 부족한 것을 보여줘요.</p>
+  return `<div class="head"><h1>채용공고</h1>${addBtn('job', '공고 추가')}</div><p class="quiet">내 졸업 시기, 평점, 어학과 비교해서 부족한 것을 보여줘요.</p>
   <ul class="rows">${js.map(j => { const g = jobGaps(j), late = j.date && j.date < t; return `<li><div class="course"><div><h3>${esc(j.name)}${j.role ? ', ' + esc(j.role) : ''}</h3><p class="hint">${esc(j.state)}${j.date ? `. ${fullDay(j.date)} ${late ? '마감됨' : '마감, ' + dday(j.date)}` : ''}${j.checked ? `. ${day(j.checked)} 확인` : ''} ${link(j.url, '원문')}</p></div>${editBtn(j)}</div>${g.length ? facts(g.map(x => [x[0], x[1], x[2] ? 'warn' : ''])) : ''}${j.plus ? `<p style="margin-top:8px">${esc(j.plus)}</p>` : ''}</li>`; }).join('') || `<li class="quiet">관심 있는 공고를 넣어보세요. 지금 지원하지 않아도 어떤 조건을 보는지 알 수 있어요.</li>`}</ul>
   <section>${head('내가 지원할 때')}${facts([['학사로 지원', `${+p.grad.slice(0, 4) - (p.grad.slice(5, 7) === '02' ? 1 : 0)}년 하반기 공고부터`], ['석사로 지원', `${+p.masterEnd.slice(0, 4) - (p.masterEnd.slice(5, 7) === '02' ? 1 : 0)}년 하반기 공고부터`]])}<p class="hint" style="margin-top:12px">SK하이닉스의 2026년 하반기 일정(8월 접수, 다음 해 1월 입사)을 기준으로 한 어림이에요. 회사마다 달라요.</p><p>${['삼성전자', 'SK하이닉스', 'LG에너지솔루션', '포스코', '현대자동차'].map(x => link(FIRM_LINKS[x], x)).join(', ')}</p></section>`;
 };

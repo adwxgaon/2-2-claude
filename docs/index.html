@@ -41,6 +41,7 @@
       <button type="button" class="danger" id="f-delete">삭제</button>
       <button type="button" class="plain" id="f-cancel">취소</button>
       <button type="submit" class="primary" id="f-save">저장</button>
+      <button type="submit" class="plain" id="f-more">저장하고 하나 더</button>
     </div>
   </form>
 </dialog>
@@ -71,6 +72,7 @@
   <label>백업 파일 불러오기<input type="file" id="b-file" accept="application/json,.json"></label>
   <p id="b-msg" role="status"></p>
   <div class="actions"><button type="button" class="danger" id="b-logout" hidden>로그아웃</button>
+    <button type="button" class="plain" id="b-login" hidden>로그인</button>
     <button type="button" class="plain" id="b-close">닫기</button></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite" hidden><span></span><button type="button" hidden>되돌리기</button></div>
@@ -89,6 +91,7 @@
 <script src="career.js"></script>
 <script src="hiring.js"></script>
 <script src="notes.js"></script>
+<script src="guide.js"></script>
 <script src="cloud.js"></script>
 <script src="main.js"></script>
 </body>

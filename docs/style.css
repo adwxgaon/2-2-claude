@@ -127,3 +127,8 @@ main{padding:28px 16px 120px}section{margin-top:44px}
 #backup>h3{margin-top:24px}#backup>.actions{margin:16px 0}
 .hire .bar span{white-space:nowrap}.hire .bar{grid-template-columns:52px minmax(0,1fr) 76px;gap:10px}.hire{margin:10px 0 14px}@media(max-width:760px){.hire .bar .t{grid-column:auto;grid-row:auto}}
 @media(max-width:760px){.cmp.fit{min-width:0}.cmp.fit :is(th,td):nth-child(4){display:none}}
+body:not([data-dept=same]) .same{display:none}
+.note{background:var(--soft);border-radius:8px;padding:12px 16px;margin:0 0 24px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--green);color:var(--on);font-weight:600;text-decoration:none}.btn.plainb{background:var(--soft);color:var(--ink);font-weight:500}
+.steps{padding-left:22px;margin:12px 0}.steps li{padding:5px 0}
+.help{max-width:760px;margin-top:12px}.help td{padding:11px 16px 11px 0;vertical-align:top;border-bottom:1px solid var(--line)}.help td:first-child{width:34%}

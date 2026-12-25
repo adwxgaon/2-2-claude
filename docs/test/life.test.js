@@ -67,3 +67,8 @@ test('ics: 종일, 시간, 반복, 특수문자, 줄 길이', () => {
   assert.match(f, /RRULE:FREQ=MONTHLY;BYMONTHDAY=-1/);
   assert.ok(f.split('\r\n').every(l => Buffer.byteLength(l) <= 75));
 });
+test('군 복무가 없으면 전역 경고와 입대 단계가 없다', () => {
+  const p = L.plan({service: 'none', doneTerms: 3, returnTerm: '2027-1', today: '2026-12-25'});
+  assert.deepEqual(p.issues, []); assert.equal(p.terms.length, 5); assert.equal(p.grad.slice(0, 7), '2029-08');
+  assert.equal(L.stage(p, '2026-12-25'), 'gap'); assert.equal(L.stage(p, '2027-04-01'), 'school');
+});

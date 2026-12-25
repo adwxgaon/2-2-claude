@@ -6,7 +6,7 @@
 - `data.js`: 학교 공개 자료와 분야별 추천 과목
 - `life.js`: 전역, 졸업, 입사 시기와 과목 배치 계산
 - `core.js`: 저장, 입력 창, 메뉴 / `kinds.js`: 기록 종류와 기본 자료
-- `home.js`, `calendar.js`, `school.js`, `plan.js`, `army.js`, `career.js`, `hiring.js`, `notes.js`: 화면
+- `home.js`, `calendar.js`, `school.js`, `plan.js`, `army.js`, `career.js`, `hiring.js`, `guide.js`, `notes.js`: 화면
 - `main.js`: 백업과 시작
 - `cloud.js`, `config.js`, `firestore.rules`, `sw.js`: 독립 사이트의 로그인, 저장, 오프라인. Claude 안에서 열면 아티팩트의 `db`를 쓴다.
 

@@ -15,8 +15,8 @@ function entries(from, to) {
   items('goal').forEach(x => own(x, x.date, '', `목표일: ${x.name}`, 'army'));
   items('cert').filter(x => x.state === '취득').forEach(x => own(x, certUntil(x), '', `${x.name} 만료`, 'red'));
   const g = p.assumed ? ' (예상)' : '';
-  add(p.enlist, '', '입영' + g, 'army', {tab: 'army'}); add(p.discharge, '', '전역' + g, 'army', {tab: 'army'});
-  p.terms.forEach((t, i) => add(Life.termStart(t), '', `${i ? '' : '복학, '}${termName(t)} 개강 (예상)`, 'c0', {tab: 'timeline'}));
+  if (!p.none) add(p.enlist, '', '입영' + g, 'army', {tab: 'army'}); if (!p.none) add(p.discharge, '', '전역' + g, 'army', {tab: 'army'});
+  p.terms.forEach((t, i) => add(Life.termStart(t), '', `${i || p.none ? '' : '복학, '}${termName(t)} 개강 (예상)`, 'c0', {tab: 'timeline'}));
   if (p.apply) add(p.apply.from, p.apply.to, '교환학생 지원 (예상)', 'red', {tab: 'exchange'});
   return r.sort((a, b) => a.from.localeCompare(b.from) || (a.time || '').localeCompare(b.time || ''));
 }
